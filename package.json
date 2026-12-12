@@ -1,0 +1,84 @@
+{
+  "name": "@luckylillia-dev/plugin-puppeteer",
+  "version": "1.0.0",
+  "description": "Shared headless Chromium (Puppeteer) rendering and screenshot service for LuckyLillia plugins",
+  "author": "LuckyLilliaDev",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/LuckyLilliaDev/lucky-lillia-plugin-puppeteer.git"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org"
+  },
+  "type": "module",
+  "main": "lib/index.js",
+  "types": "lib/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./lib/index.d.ts",
+      "development": "./src/index.ts",
+      "default": "./lib/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "lib",
+    "src"
+  ],
+  "engines": {
+    "node": ">=22.15"
+  },
+  "keywords": [
+    "luckylillia-plugin",
+    "puppeteer",
+    "browser",
+    "screenshot"
+  ],
+  "scripts": {
+    "build": "tsc -p .",
+    "check": "tsc -p . --noEmit",
+    "dev": "tsc -p . --watch",
+    "test": "vitest run",
+    "prepack": "npm run build"
+  },
+  "dependencies": {
+    "puppeteer-core": "^26.0.0"
+  },
+  "peerDependencies": {
+    "@luckylillia-dev/plugin-sdk": "^1.0.1"
+  },
+  "devDependencies": {
+    "@luckylillia-dev/plugin-sdk": "npm:@luckylillia/plugin-sdk@^1.0.1",
+    "@types/node": "^24.12.4",
+    "typescript": "^7.0.2",
+    "vitest": "^4.1.11"
+  },
+  "llbot": {
+    "title": {
+      "zh": "Puppeteer 浏览器服务",
+      "en": "Puppeteer Browser Service"
+    },
+    "description": {
+      "zh": "共享无头浏览器（Chromium）渲染与截图服务，自动查找本机 Chrome / Edge / Chromium 并复用宿主代理，供网页预览等插件使用。",
+      "en": "Shared headless Chromium rendering and screenshot service with automatic Chrome/Edge/Chromium discovery and host proxy integration."
+    },
+    "category": "service",
+    "icon": "globe",
+    "service": {
+      "implements": [
+        "puppeteer"
+      ],
+      "required": [
+        "http"
+      ],
+      "optional": [
+        "tools"
+      ],
+      "labels": {
+        "puppeteer": "Puppeteer 浏览器服务"
+      }
+    }
+  }
+}
