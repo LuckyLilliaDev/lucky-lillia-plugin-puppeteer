@@ -25,7 +25,8 @@
   },
   "files": [
     "lib",
-    "src"
+    "src",
+    "assets"
   ],
   "engines": {
     "node": ">=22.15"
@@ -65,7 +66,7 @@
       "en": "Shared headless Chromium rendering and screenshot service with automatic Chrome/Edge/Chromium discovery and host proxy integration."
     },
     "category": "service",
-    "icon": "globe",
+    "icon": "assets/icon.svg",
     "service": {
       "implements": [
         "puppeteer"
