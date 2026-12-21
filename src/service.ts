@@ -1,5 +1,5 @@
 import puppeteer, { type Browser, type LaunchOptions, type Page } from 'puppeteer-core'
-import { Context, Service, type Http } from '@luckylillia-dev/plugin-sdk'
+import { Context, Service } from '@luckylillia-dev/plugin-sdk'
 import {
   autoScrollPage,
   capturePageSelectors,
@@ -49,7 +49,7 @@ interface Waiter {
 }
 
 interface Runtime {
-  http: Http | undefined
+  resolveProxy: (url: string) => string | undefined
   logger: ReturnType<Context['logger']>
   browser: Browser | null
   launching: Promise<Browser> | null
@@ -85,7 +85,7 @@ function shouldDisableSandbox(config: Config): boolean {
  * All mutable runtime state lives inside `this.runtime` so calls through Cordis shadows mutate the shared instance.
  */
 export class PuppeteerService extends Service implements PuppeteerApi {
-  static inject = ['http']
+  static inject = ['std:http']
 
   private readonly runtime: Runtime
 
@@ -96,7 +96,11 @@ export class PuppeteerService extends Service implements PuppeteerApi {
   ) {
     super(ctx, 'puppeteer')
     this.runtime = {
-      http: ctx.get('http') as Http | undefined,
+      resolveProxy: url => {
+        const out = { url: '' }
+        const ret = ctx.bail('http/proxy' as never, new URL(url), out) as string | undefined
+        return ret ?? (out.url || undefined)
+      },
       logger: ctx.logger('puppeteer'),
       browser: null,
       launching: null,
@@ -154,7 +158,7 @@ export class PuppeteerService extends Service implements PuppeteerApi {
     this.clearIdleTimer()
 
     const config = this.state.current
-    const proxy = resolveBrowserProxy(config, this.runtime.http, proxyTarget)
+    const proxy = resolveBrowserProxy(config, this.runtime.resolveProxy, proxyTarget)
     const signature = launchSignature(config, proxy)
 
     if (

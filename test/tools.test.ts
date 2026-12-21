@@ -1,6 +1,7 @@
 import { mkdtemp, readFile, rm } from 'node:fs/promises'
 import os from 'node:os'
 import path from 'node:path'
+import { Context } from '@luckylillia-dev/plugin-sdk'
 import { createTestApp } from '@luckylillia-dev/plugin-sdk/testing'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { registerPuppeteerTools } from '../src/tools.js'
@@ -19,6 +20,8 @@ async function setup() {
   tempDirs.push(workspace)
   const app = await createTestApp()
   const ctx = app.ctx
+  const toolsKey = ctx[Context.isolate].tools
+  if (toolsKey) await ctx.reflect.store[toolsKey]?.ctx?.fiber?.dispose()
   const registered = new Map<string, any>()
   const fakeTools = {
     register(def: any) {
@@ -47,13 +50,15 @@ async function setup() {
       opts?.selector === '.card' ? null : { buffer: pngBytes, width: 760, height: 320 }),
   } as unknown as PuppeteerApi
 
-  ctx.provide('tools' as never, fakeTools)
-  ctx.provide('puppeteer' as never, fakePuppeteer)
+  ctx.provide('tools' as never)
+  ctx.set('tools' as never, fakeTools)
+  ctx.provide('puppeteer' as never)
+  ctx.set('puppeteer' as never, fakePuppeteer)
 
-  const plugin = ctx.plugin((child) => {
+  const plugin = ctx.use((child) => {
     registerPuppeteerTools(child)
   })
-  await new Promise(resolve => setTimeout(resolve, 10))
+  await plugin
 
   const call = {
     session: { workspace },

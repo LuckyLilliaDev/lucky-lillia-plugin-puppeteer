@@ -62,7 +62,7 @@ function createFakeBrowser(pageFactory: () => Page) {
 async function mountFake(app: TestApp, state: PuppeteerState, launcher: PuppeteerLauncher): Promise<PuppeteerApi> {
   await app.ctx.plugin({
     name: 'fake-puppeteer',
-    inject: ['http'],
+    inject: ['std:http'],
     apply(ctx) {
       new PuppeteerService(ctx, state, launcher)
     },

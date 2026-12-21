@@ -1,5 +1,8 @@
-import type { Http } from '@luckylillia-dev/plugin-sdk'
 import type { Config } from './config.js'
+
+export type ProxySource =
+  | { proxy?(url: string): string }
+  | ((url: string) => string | undefined)
 
 export interface ProxyCredentials {
   username: string
@@ -56,7 +59,7 @@ function parseProxyAddress(raw: string): ResolvedProxy {
 
 export function resolveBrowserProxy(
   config: Pick<Config, 'proxyMode' | 'proxyServer'>,
-  http?: Pick<Http, 'proxy'>,
+  proxySource?: ProxySource,
   targetUrl = DEFAULT_TARGET,
 ): ResolvedProxy {
   if (config.proxyMode === 'direct') {
@@ -65,9 +68,14 @@ export function resolveBrowserProxy(
   if (config.proxyMode === 'custom') {
     return parseProxyAddress(config.proxyServer)
   }
-  if (typeof http?.proxy !== 'function') {
+  let address: string | undefined
+  if (typeof proxySource === 'function') {
+    address = proxySource(targetUrl)
+  } else if (typeof proxySource?.proxy === 'function') {
+    address = proxySource.proxy(targetUrl)
+  }
+  if (!address) {
     return { mode: 'direct', server: '', signature: 'direct' }
   }
-  const address = http.proxy(targetUrl)
   return parseProxyAddress(address)
 }

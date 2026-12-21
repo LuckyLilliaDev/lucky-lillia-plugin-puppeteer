@@ -9,7 +9,7 @@ export { resolveExecutablePath } from './executable.js'
 export { resolveBrowserProxy } from './proxy.js'
 
 export const name = 'puppeteer'
-export const inject = ['http']
+export const inject = ['std:http']
 
 export function apply(ctx: Context, config: Config): void {
   const state: PuppeteerState = { current: config }
