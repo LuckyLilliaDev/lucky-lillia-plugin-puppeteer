@@ -1,6 +1,6 @@
 {
   "name": "@luckylillia-dev/plugin-puppeteer",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Shared headless Chromium (Puppeteer) rendering and screenshot service for LuckyLillia plugins",
   "author": "LuckyLilliaDev",
   "license": "MIT",
@@ -26,7 +26,8 @@
   "files": [
     "lib",
     "src",
-    "assets"
+    "assets",
+    "CHANGELOG.md"
   ],
   "engines": {
     "node": ">=22.15"
